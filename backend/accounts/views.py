@@ -1,3 +1,64 @@
 from django.shortcuts import render
 
 # Create your views here.
+
+
+from rest_framework.decorators import api_view
+from rest_framework.response import Response
+from rest_framework import serializers
+
+from drf_spectacular.utils import extend_schema
+from django.contrib.auth import get_user_model, authenticate
+
+from rest_framework_simplejwt.tokens import AccessToken
+
+User = get_user_model()
+
+
+class RegisterSer(serializers.Serializer):
+    email = serializers.EmailField()
+    username = serializers.CharField()
+    password = serializers.CharField()
+
+
+@extend_schema(request=RegisterSer)
+@api_view(["POST"])
+def register(request):
+
+    ser = RegisterSer(data=request.data)
+    if ser.is_valid(raise_exception=True):
+
+        user = User.objects.create_user(
+            email=ser.data.get("email"),
+            username=ser.data.get("username"),
+            password=ser.data.get("password"),
+        )
+
+        token = AccessToken.for_user(user)
+
+        return Response(
+            {"message": "Created Succesfully", "token": str(token)}, status=201
+        )
+
+
+class LoginSer(serializers.Serializer):
+    email = serializers.EmailField()
+    password = serializers.CharField()
+
+
+@extend_schema(request=LoginSer)
+@api_view(["POST"])
+def login(request):
+
+    ser = LoginSer(data=request.data)
+    if ser.is_valid(raise_exception=True):
+
+        user = authenticate(
+            username=ser.data.get("email"), password=ser.data.get("password")
+        )
+
+        token = AccessToken.for_user(user)
+
+        return Response(
+            {"message": "Logged in  Succesfully", "token": str(token)}, status=200
+        )
