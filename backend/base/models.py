@@ -13,6 +13,7 @@ class Tweet(models.Model):
         "self", blank=True, null=True, on_delete=models.CASCADE, related_name="replies"
     )
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="tweets")
+    likes = models.IntegerField(default=0)
 
 
 class Follow(models.Model):

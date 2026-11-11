@@ -15,11 +15,16 @@ from rest_framework_simplejwt.tokens import AccessToken
 User = get_user_model()
 
 
-class RegisterSer(serializers.Serializer):
-    email = serializers.EmailField()
+class RegisterSer(serializers.ModelSerializer):
 
-    password = serializers.CharField()
-    handle = serializers.CharField()
+    class Meta:
+        model = User
+        fields = ["email", "password", "handle"]
+
+    # email = serializers.EmailField()
+
+    # password = serializers.CharField()
+    # handle = serializers.CharField()
 
 
 @extend_schema(request=RegisterSer)
