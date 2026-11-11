@@ -17,8 +17,9 @@ User = get_user_model()
 
 class RegisterSer(serializers.Serializer):
     email = serializers.EmailField()
-    username = serializers.CharField()
+
     password = serializers.CharField()
+    handle = serializers.CharField()
 
 
 @extend_schema(request=RegisterSer)
@@ -30,8 +31,9 @@ def register(request):
 
         user = User.objects.create_user(
             email=ser.data.get("email"),
-            username=ser.data.get("username"),
+            username=ser.data.get("email"),
             password=ser.data.get("password"),
+            handle=ser.data.get("handle"),
         )
 
         token = AccessToken.for_user(user)
