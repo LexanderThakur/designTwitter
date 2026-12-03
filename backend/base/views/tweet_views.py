@@ -2,10 +2,11 @@ from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
 from rest_framework import serializers
-from drf_spectacular.utils import extend_schema
+from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework import status
 from django.shortcuts import get_object_or_404
 from ..models import Tweet
+from django.db import connection
 
 
 class TweetCreateSer(serializers.ModelSerializer):
@@ -20,7 +21,11 @@ class TweetCreateSer(serializers.ModelSerializer):
         exclude = ["user"]
 
 
-@extend_schema(request=TweetCreateSer)
+class TweetCreateResponseSer(serializers.Serializer):
+    message = serializers.CharField()
+
+
+@extend_schema(request=TweetCreateSer, responses={201: TweetCreateResponseSer})
 @api_view(["POST"])
 @permission_classes([IsAuthenticated])
 def create_tweet(request):
@@ -40,7 +45,11 @@ class TweetSer(serializers.ModelSerializer):
         read_only_fields = ["created_at", "id", "parent", "user"]
 
 
-@extend_schema(request=TweetSer)
+@extend_schema_view(
+    get=extend_schema(responses={200: TweetSer}),
+    patch=extend_schema(request=TweetSer, responses={204: None}),
+    delete=extend_schema(responses={204: None}),
+)
 @api_view(["PATCH", "GET", "DELETE"])
 @permission_classes([IsAuthenticated])
 def tweet_edit(request, tweet_id):
@@ -67,3 +76,37 @@ def tweet_edit(request, tweet_id):
             tweet_obj.delete()
 
         return Response(status=204)
+
+
+#
+
+# so i want posts of follwoing accounts sorted by recent and then paginated
+
+
+# select tweet from tweet t join follow f
+# on t.user in (select followee from follow where follower = request.user)
+# order by created_at
+# limit 10
+# skip page-1 * 10
+
+
+#
+
+
+def dictfetchall(cursor):
+    columns = [col[0] for col in cursor.description]
+    return [dict(zip(columns, row)) for row in cursor.fetchall()]
+
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def feed(request):
+    page = int(request.query_params.get("page", 1))
+    page_size = 10
+    skip = (page - 1) * page_size
+
+    tweets = Tweet.objects.filter(user__following__follower=request.user).order_by(
+        "-created_at", "-id"
+    )[skip : skip + page_size]
+
+    return Response({"results": list(tweets.values())})

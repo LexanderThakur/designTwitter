@@ -18,22 +18,31 @@ class FollowSer(serializers.ModelSerializer):
         fields = "__all__"
 
 
-@extend_schema(request=FollowSer)
+class FollowResponseSer(serializers.Serializer):
+    message = serializers.CharField()
+
+
+@extend_schema(request=None, responses={201: FollowResponseSer})
 @api_view(["POST"])
 @permission_classes([IsAuthenticated])
 def follow_user(request, followee_id):
 
     ser = FollowSer(data={"follower": request.user.id, "followee": followee_id})
-    if ser.is_valid(raise_exception=True):
-        ser.save()
 
-    return Response({"message": "Now Following"}, status=201)
+    ser.is_valid(raise_exception=True)
+    ser.save()
+
+    return Response({"message": "Now Following"}, status=status.HTTP_201_CREATED)
 
 
+@extend_schema(request=None, responses={204: None})
 @api_view(["DELETE"])
 @permission_classes([IsAuthenticated])
 def unfollow_user(request, followee_id):
+
     obj = Follow.objects.filter(follower=request.user.id, followee=followee_id)
-    if obj:
+
+    if obj.exists():
         obj.delete()
-    return Response(status=204)
+
+    return Response(status=status.HTTP_204_NO_CONTENT)

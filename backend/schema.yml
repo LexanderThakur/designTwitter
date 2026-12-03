@@ -1,0 +1,471 @@
+openapi: 3.0.3
+info:
+  title: ''
+  version: 0.0.0
+paths:
+  /api/schema/:
+    get:
+      operationId: api_schema_retrieve
+      description: |-
+        OpenApi3 schema for this API. Format can be selected via content negotiation.
+
+        - YAML: application/vnd.oai.openapi
+        - JSON: application/vnd.oai.openapi+json
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - yaml
+      - in: query
+        name: lang
+        schema:
+          type: string
+          enum:
+          - af
+          - ar
+          - ar-dz
+          - ast
+          - az
+          - be
+          - bg
+          - bn
+          - br
+          - bs
+          - ca
+          - ckb
+          - cs
+          - cy
+          - da
+          - de
+          - dsb
+          - el
+          - en
+          - en-au
+          - en-gb
+          - eo
+          - es
+          - es-ar
+          - es-co
+          - es-mx
+          - es-ni
+          - es-ve
+          - et
+          - eu
+          - fa
+          - fi
+          - fr
+          - fy
+          - ga
+          - gd
+          - gl
+          - he
+          - hi
+          - hr
+          - hsb
+          - ht
+          - hu
+          - hy
+          - ia
+          - id
+          - ig
+          - io
+          - is
+          - it
+          - ja
+          - ka
+          - kab
+          - kk
+          - km
+          - kn
+          - ko
+          - ky
+          - lb
+          - lt
+          - lv
+          - mk
+          - ml
+          - mn
+          - mr
+          - ms
+          - my
+          - nb
+          - ne
+          - nl
+          - nn
+          - os
+          - pa
+          - pl
+          - pt
+          - pt-br
+          - ro
+          - ru
+          - sk
+          - sl
+          - sq
+          - sr
+          - sr-latn
+          - sv
+          - sw
+          - ta
+          - te
+          - tg
+          - th
+          - tk
+          - tr
+          - tt
+          - udm
+          - ug
+          - uk
+          - ur
+          - uz
+          - vi
+          - zh-hans
+          - zh-hant
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/vnd.oai.openapi:
+              schema:
+                type: object
+                additionalProperties: {}
+            application/yaml:
+              schema:
+                type: object
+                additionalProperties: {}
+            application/vnd.oai.openapi+json:
+              schema:
+                type: object
+                additionalProperties: {}
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /tweets/:
+    post:
+      operationId: tweets_create
+      tags:
+      - tweets
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TweetCreateSer'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TweetCreateSer'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TweetCreateSer'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TweetCreateResponseSer'
+          description: ''
+  /tweets/{tweet_id}/:
+    get:
+      operationId: tweets_retrieve
+      parameters:
+      - in: path
+        name: tweet_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - tweets
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TweetSer'
+          description: ''
+    patch:
+      operationId: tweets_partial_update
+      parameters:
+      - in: path
+        name: tweet_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - tweets
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedTweetSer'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedTweetSer'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedTweetSer'
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+    delete:
+      operationId: tweets_destroy
+      parameters:
+      - in: path
+        name: tweet_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - tweets
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /users/follow/{followee_id}/:
+    post:
+      operationId: users_follow_create
+      parameters:
+      - in: path
+        name: followee_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - users
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FollowResponseSer'
+          description: ''
+  /users/login/:
+    post:
+      operationId: users_login_create
+      tags:
+      - users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginSer'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LoginSer'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LoginSer'
+        required: true
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponseSer'
+          description: ''
+  /users/register/:
+    post:
+      operationId: users_register_create
+      tags:
+      - users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterSer'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RegisterSer'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RegisterSer'
+        required: true
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponseSer'
+          description: ''
+  /users/unfollow/{followee_id}/:
+    delete:
+      operationId: users_unfollow_destroy
+      parameters:
+      - in: path
+        name: followee_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - users
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+components:
+  schemas:
+    AuthResponseSer:
+      type: object
+      properties:
+        message:
+          type: string
+        token:
+          type: string
+      required:
+      - message
+      - token
+    FollowResponseSer:
+      type: object
+      properties:
+        message:
+          type: string
+      required:
+      - message
+    LoginSer:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+      required:
+      - email
+      - password
+    PatchedTweetSer:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        content:
+          type: string
+          maxLength: 255
+        likes:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+        parent:
+          type: integer
+          readOnly: true
+          nullable: true
+        user:
+          type: integer
+          readOnly: true
+    RegisterSer:
+      type: object
+      properties:
+        email:
+          title: Email address
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        password:
+          type: string
+          maxLength: 128
+        handle:
+          type: string
+          maxLength: 80
+      required:
+      - handle
+      - password
+    TweetCreateResponseSer:
+      type: object
+      properties:
+        message:
+          type: string
+      required:
+      - message
+    TweetCreateSer:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        parent:
+          type: integer
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        content:
+          type: string
+          maxLength: 255
+        likes:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+      required:
+      - content
+      - created_at
+      - id
+    TweetSer:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        content:
+          type: string
+          maxLength: 255
+        likes:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+        parent:
+          type: integer
+          readOnly: true
+          nullable: true
+        user:
+          type: integer
+          readOnly: true
+      required:
+      - content
+      - created_at
+      - id
+      - parent
+      - user
+  securitySchemes:
+    jwtAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

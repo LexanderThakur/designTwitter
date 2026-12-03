@@ -27,7 +27,12 @@ class RegisterSer(serializers.ModelSerializer):
     # handle = serializers.CharField()
 
 
-@extend_schema(request=RegisterSer)
+class AuthResponseSer(serializers.Serializer):
+    message = serializers.CharField()
+    token = serializers.CharField()
+
+
+@extend_schema(request=RegisterSer, responses={201: AuthResponseSer})
 @api_view(["POST"])
 def register(request):
 
@@ -53,7 +58,7 @@ class LoginSer(serializers.Serializer):
     password = serializers.CharField()
 
 
-@extend_schema(request=LoginSer)
+@extend_schema(request=LoginSer, responses={200: AuthResponseSer})
 @api_view(["POST"])
 def login(request):
 
