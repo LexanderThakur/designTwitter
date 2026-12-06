@@ -98,6 +98,12 @@ def dictfetchall(cursor):
     return [dict(zip(columns, row)) for row in cursor.fetchall()]
 
 
+class FeedQuerySerializer(serializers.Serializer):
+    page = serializers.IntegerField(required=False, default=1)
+    page_size = serializers.IntegerField(required=False, default=10)
+
+
+@extend_schema(parameters=[FeedQuerySerializer])
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
 def feed(request):
