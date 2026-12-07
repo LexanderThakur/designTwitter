@@ -9,12 +9,12 @@ import {
   TextField,
 } from "@mui/material";
 import api from "./api/axios";
-
-export default function Tweet({ open, onClose, onTweetCreated }) {
+import { useSnackbar } from "./Contexts/SnackBarContext";
+export default function Tweet({ open, onClose }) {
   const [content, setContent] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-
+  const { showSnackbar } = useSnackbar();
   async function handleSubmit(e) {
     e.preventDefault();
     if (!content.trim()) return;
@@ -25,7 +25,7 @@ export default function Tweet({ open, onClose, onTweetCreated }) {
     try {
       await api.post("tweets/", { content: content.trim() });
       setContent("");
-      onTweetCreated?.();
+      showSnackbar("Tweet is Live!");
       onClose();
     } catch (err) {
       setError(

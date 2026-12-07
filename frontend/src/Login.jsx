@@ -39,7 +39,7 @@ export default function Login() {
       navigate("/");
     } catch (err) {
       setError(
-        err?.response?.data?.message ||
+        err?.response?.data?.detail ||
           err?.response?.data?.error ||
           "Authentication failed.",
       );

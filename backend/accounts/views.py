@@ -76,6 +76,8 @@ def login(request):
         user = authenticate(
             username=ser.data.get("email"), password=ser.data.get("password")
         )
+        if not user:
+            return Response({"detail": "Email or Password invalid"}, status=401)
 
         token = AccessToken.for_user(user)
 

@@ -9,7 +9,7 @@ import { useContext, useState, createContext } from "react";
 const SnackbarContext = createContext();
 
 function SlideTransition(props) {
-  return <Slide {...props} direction="up" />;
+  return <Slide {...props} direction="left" />;
 }
 
 export default function SnackbarP({ children }) {
@@ -37,9 +37,19 @@ export default function SnackbarP({ children }) {
       {children}
 
       <Snackbar
+        anchorOrigin={{ vertical: "top", horizontal: "right" }}
         open={state.open}
         onClose={handleClose}
         slots={{ transition: SlideTransition }}
+        slotProps={{
+          content: {
+            sx: {
+              bgcolor: "#ffffff",
+              color: "#000000",
+              boxShadow: 3, // optional, helps it stand out on a light page
+            },
+          },
+        }}
         message={state.message}
         key={state.message}
         autoHideDuration={1200}
