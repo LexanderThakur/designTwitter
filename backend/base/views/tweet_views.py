@@ -18,7 +18,7 @@ class TweetCreateSer(serializers.ModelSerializer):
 
     class Meta:
         model = Tweet
-        exclude = ["user"]
+        exclude = ["user", "likes"]
 
 
 class TweetCreateResponseSer(serializers.Serializer):

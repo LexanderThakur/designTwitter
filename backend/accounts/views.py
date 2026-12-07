@@ -38,6 +38,8 @@ class AuthResponseSer(serializers.Serializer):
 
 @extend_schema(request=RegisterSer, responses={201: AuthResponseSer})
 @api_view(["POST"])
+@authentication_classes([])
+@permission_classes([AllowAny])
 def register(request):
 
     ser = RegisterSer(data=request.data)

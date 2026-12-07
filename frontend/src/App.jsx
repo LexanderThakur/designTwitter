@@ -1,8 +1,9 @@
 import Login from "./Login";
-import Home from "./Home";
+import Feed from "./Feed";
 import { Routes, Route } from "react-router-dom";
 import Protected from "./Protected";
 import { useNavigate } from "react-router-dom";
+import Explore from "./Explore";
 export default function App() {
   return (
     <Routes>
@@ -10,11 +11,19 @@ export default function App() {
         path="/"
         element={
           <Protected>
-            <Home></Home>
+            <Feed />
           </Protected>
         }
       ></Route>
       <Route path="/login" element={<Login></Login>}></Route>
+      <Route
+        path="/explore"
+        element={
+          <Protected>
+            <Explore />
+          </Protected>
+        }
+      ></Route>
     </Routes>
   );
 }
