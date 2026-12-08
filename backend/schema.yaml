@@ -149,6 +149,46 @@ paths:
                 type: object
                 additionalProperties: {}
           description: ''
+  /explore/:
+    get:
+      operationId: explore_retrieve
+      parameters:
+      - in: query
+        name: page
+        schema:
+          type: integer
+          default: 1
+      tags:
+      - explore
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExploreResponse'
+          description: ''
+  /feed/:
+    get:
+      operationId: feed_retrieve
+      parameters:
+      - in: query
+        name: page
+        schema:
+          type: integer
+          default: 1
+      tags:
+      - feed
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExploreResponse'
+          description: ''
   /tweets/:
     post:
       operationId: tweets_create
@@ -274,7 +314,6 @@ paths:
               $ref: '#/components/schemas/LoginSer'
         required: true
       security:
-      - jwtAuth: []
       - {}
       responses:
         '200':
@@ -282,6 +321,20 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AuthResponseSer'
+          description: ''
+  /users/me/:
+    get:
+      operationId: users_me_retrieve
+      tags:
+      - users
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MeSer'
           description: ''
   /users/register/:
     post:
@@ -301,7 +354,6 @@ paths:
               $ref: '#/components/schemas/RegisterSer'
         required: true
       security:
-      - jwtAuth: []
       - {}
       responses:
         '201':
@@ -338,6 +390,15 @@ components:
       required:
       - message
       - token
+    ExploreResponse:
+      type: object
+      properties:
+        result:
+          type: array
+          items:
+            $ref: '#/components/schemas/TweetSer'
+      required:
+      - result
     FollowResponseSer:
       type: object
       properties:
@@ -356,12 +417,29 @@ components:
       required:
       - email
       - password
+    MeSer:
+      type: object
+      properties:
+        username:
+          type: string
+          description: Required. 150 characters or fewer. Letters, digits and @/./+/-/_
+            only.
+          pattern: ^[\w.@+-]+$
+          maxLength: 150
+        handle:
+          type: string
+          maxLength: 80
+      required:
+      - handle
+      - username
     PatchedTweetSer:
       type: object
       properties:
         id:
           type: integer
           readOnly: true
+        user:
+          $ref: '#/components/schemas/UserSer'
         created_at:
           type: string
           format: date-time
@@ -378,9 +456,6 @@ components:
           type: integer
           readOnly: true
           nullable: true
-        user:
-          type: integer
-          readOnly: true
     RegisterSer:
       type: object
       properties:
@@ -424,11 +499,6 @@ components:
         content:
           type: string
           maxLength: 255
-        likes:
-          type: integer
-          maximum: 9223372036854775807
-          minimum: -9223372036854775808
-          format: int64
       required:
       - content
       - created_at
@@ -439,6 +509,8 @@ components:
         id:
           type: integer
           readOnly: true
+        user:
+          $ref: '#/components/schemas/UserSer'
         created_at:
           type: string
           format: date-time
@@ -455,15 +527,24 @@ components:
           type: integer
           readOnly: true
           nullable: true
-        user:
-          type: integer
-          readOnly: true
       required:
       - content
       - created_at
       - id
       - parent
       - user
+    UserSer:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        handle:
+          type: string
+          maxLength: 80
+      required:
+      - handle
+      - id
   securitySchemes:
     jwtAuth:
       type: http

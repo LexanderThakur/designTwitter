@@ -1,6 +1,6 @@
-import { Container as MuiContainer, Pagination, Stack } from "@mui/material";
+import { Container as MuiContainer, Stack } from "@mui/material";
 
-export default function Container({ children }) {
+export default function Container({ children, footer }) {
   return (
     <MuiContainer
       maxWidth="sm"
@@ -14,8 +14,7 @@ export default function Container({ children }) {
       <Stack spacing={2} sx={{ flexGrow: 1 }}>
         {children}
       </Stack>
-
-      <Pagination count={10} sx={{ mt: 3, alignSelf: "center" }} />
+      {footer}
     </MuiContainer>
   );
 }

@@ -22,15 +22,29 @@ class FollowResponseSer(serializers.Serializer):
     message = serializers.CharField()
 
 
-@extend_schema(request=None, responses={201: FollowResponseSer})
+@extend_schema(
+    request=None,
+    responses={200: FollowResponseSer, 201: FollowResponseSer},
+)
 @api_view(["POST"])
 @permission_classes([IsAuthenticated])
 def follow_user(request, followee_id):
+    followee = get_object_or_404(User, id=followee_id)
+    if followee == request.user:
+        return Response(
+            {"detail": "You cannot follow yourself"},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
 
-    ser = FollowSer(data={"follower": request.user.id, "followee": followee_id})
-
-    ser.is_valid(raise_exception=True)
-    ser.save()
+    _, created = Follow.objects.get_or_create(
+        follower=request.user,
+        followee=followee,
+    )
+    if not created:
+        return Response(
+            {"message": "Already following"},
+            status=status.HTTP_200_OK,
+        )
 
     return Response({"message": "Now Following"}, status=status.HTTP_201_CREATED)
 

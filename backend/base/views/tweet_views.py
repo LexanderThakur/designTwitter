@@ -2,11 +2,25 @@ from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
 from rest_framework import serializers
-from drf_spectacular.utils import extend_schema, extend_schema_view
+from drf_spectacular.utils import (
+    extend_schema,
+    extend_schema_view,
+    inline_serializer,
+    OpenApiParameter,
+)
 from rest_framework import status
 from django.shortcuts import get_object_or_404
 from ..models import Tweet
 from django.db import connection
+from django.contrib.auth import get_user_model
+
+User = get_user_model()
+
+
+class UserSer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ["id", "handle"]
 
 
 class TweetCreateSer(serializers.ModelSerializer):
@@ -39,6 +53,8 @@ def create_tweet(request):
 
 
 class TweetSer(serializers.ModelSerializer):
+    user = UserSer()
+
     class Meta:
         model = Tweet
         fields = "__all__"
@@ -100,19 +116,58 @@ def dictfetchall(cursor):
 
 class FeedQuerySerializer(serializers.Serializer):
     page = serializers.IntegerField(required=False, default=1)
-    page_size = serializers.IntegerField(required=False, default=10)
 
 
-@extend_schema(parameters=[FeedQuerySerializer])
+@extend_schema(
+    parameters=[FeedQuerySerializer],
+    responses={
+        200: inline_serializer(
+            name="FeedResponse", fields={"results": TweetSer(many=True)}
+        )
+    },
+)
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
 def feed(request):
-    page = int(request.query_params.get("page", 1))
+    page = max(1, int(request.query_params.get("page", 1)))
     page_size = 10
     skip = (page - 1) * page_size
 
-    tweets = Tweet.objects.filter(user__following__follower=request.user).order_by(
-        "-created_at", "-id"
-    )[skip : skip + page_size]
+    tweets = (
+        Tweet.objects.filter(user__followers__follower=request.user)
+        .select_related("user")
+        .exclude(user=request.user)
+        .order_by("-created_at", "-id")[skip : skip + page_size]
+    )
 
-    return Response({"results": list(tweets.values())})
+    ser = TweetSer(tweets, many=True)
+
+    return Response({"results": ser.data})
+
+
+@extend_schema(
+    parameters=[FeedQuerySerializer],
+    responses={
+        200: inline_serializer(
+            name="ExploreResponse", fields={"results": TweetSer(many=True)}
+        )
+    },
+)
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def explore(request):
+    page = max(1, int(request.query_params.get("page", 1)))
+
+    page_size = 10
+    skip = (page - 1) * page_size
+
+    tweets = (
+        Tweet.objects.all()
+        .select_related("user")
+        .exclude(user__followers__follower=request.user)
+        .exclude(user=request.user)
+        .order_by("-created_at", "-id")[skip : skip + page_size]
+    )
+    ser = TweetSer(tweets, many=True)
+
+    return Response({"results": ser.data})
