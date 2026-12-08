@@ -9,12 +9,14 @@ import { explore } from "./api/tweetApi";
 export default function Explore() {
   const { showSnackbar } = useSnackbar();
   const [arr, setArr] = useState([]);
+  const [totalPages, setTotalPages] = useState(0);
 
   const [page, setPage] = useState(1);
   async function handle_explore(page = 1) {
     try {
       const data = await explore(page);
       setArr(data.results);
+      setTotalPages(data.total_pages ?? Math.ceil((data.count ?? 0) / 10));
     } catch (error) {
       showSnackbar(error?.response?.detail || "Failed to get Tweets");
     }
@@ -30,7 +32,7 @@ export default function Explore() {
       <Container
         footer={
           <Pagination
-            count={10}
+            count={totalPages}
             page={page}
             onChange={(_, value) => setPage(value)}
             sx={{ mt: 3, alignSelf: "center" }}

@@ -1,3 +1,4 @@
+import math
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
@@ -122,7 +123,12 @@ class FeedQuerySerializer(serializers.Serializer):
     parameters=[FeedQuerySerializer],
     responses={
         200: inline_serializer(
-            name="FeedResponse", fields={"results": TweetSer(many=True)}
+            name="FeedResponse",
+            fields={
+                "results": TweetSer(many=True),
+                "count": serializers.IntegerField(),
+                "total_pages": serializers.IntegerField(),
+            },
         )
     },
 )
@@ -133,23 +139,30 @@ def feed(request):
     page_size = 10
     skip = (page - 1) * page_size
 
-    tweets = (
-        Tweet.objects.filter(user__followers__follower=request.user)
-        .select_related("user")
-        .exclude(user=request.user)
-        .order_by("-created_at", "-id")[skip : skip + page_size]
+    qs = Tweet.objects.filter(user__followers__follower=request.user).exclude(
+        user=request.user
     )
+    total_count = qs.count()
+    total_pages = math.ceil(total_count / page_size)
+    tweets = qs.order_by("-created_at", "-id")[skip : skip + page_size]
 
     ser = TweetSer(tweets, many=True)
 
-    return Response({"results": ser.data})
+    return Response(
+        {"results": ser.data, "count": total_count, "total_pages": total_pages}
+    )
 
 
 @extend_schema(
     parameters=[FeedQuerySerializer],
     responses={
         200: inline_serializer(
-            name="ExploreResponse", fields={"results": TweetSer(many=True)}
+            name="ExploreResponse",
+            fields={
+                "results": TweetSer(many=True),
+                "count": serializers.IntegerField(),
+                "total_pages": serializers.IntegerField(),
+            },
         )
     },
 )
@@ -161,13 +174,17 @@ def explore(request):
     page_size = 10
     skip = (page - 1) * page_size
 
-    tweets = (
+    qs = (
         Tweet.objects.all()
-        .select_related("user")
         .exclude(user__followers__follower=request.user)
         .exclude(user=request.user)
-        .order_by("-created_at", "-id")[skip : skip + page_size]
     )
+    total_count = qs.count()
+    total_pages = math.ceil(total_count / page_size)
+    tweets = qs.order_by("-created_at", "-id")[skip : skip + page_size]
+
     ser = TweetSer(tweets, many=True)
 
-    return Response({"results": ser.data})
+    return Response(
+        {"results": ser.data, "count": total_count, "total_pages": total_pages}
+    )

@@ -7,6 +7,7 @@ import { useState, useEffect } from "react";
 import { useSnackbar } from "./Contexts/SnackBarContext";
 export default function Home() {
   const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(0);
 
   const { showSnackbar } = useSnackbar();
   const [arr, setArr] = useState([]);
@@ -15,12 +16,13 @@ export default function Home() {
     try {
       const data = await feed(page);
       setArr(data.results);
+      setTotalPages(data.total_pages ?? Math.ceil((data.count ?? 0) / 10));
     } catch (error) {
       showSnackbar(error?.response?.detail || "Failed to get Tweets");
     }
   }
   useEffect(() => {
-    handle_feed();
+    handle_feed(page);
   }, [page]);
 
   return (
@@ -29,7 +31,7 @@ export default function Home() {
       <Container
         footer={
           <Pagination
-            count={10}
+            count={totalPages}
             page={page}
             onChange={(_, value) => setPage(value)}
             sx={{ mt: 3, alignSelf: "center" }}
