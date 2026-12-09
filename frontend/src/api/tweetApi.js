@@ -25,3 +25,13 @@ export const feed = async (page = 1) => {
 
   return response.data;
 };
+
+export const search = async (q = "") => {
+  const response = await api.get("/tweets/search/", {
+    params: {
+      q: q,
+    },
+  });
+
+  return response.data;
+};
