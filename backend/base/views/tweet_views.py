@@ -188,3 +188,67 @@ def explore(request):
     return Response(
         {"results": ser.data, "count": total_count, "total_pages": total_pages}
     )
+
+
+from django.contrib.postgres.search import (
+    SearchVector,
+    SearchQuery,
+    SearchRank,
+    TrigramWordSimilarity,
+)
+from django.db.models import Q
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from drf_spectacular.utils import extend_schema
+
+
+class TweetSearchQuerySerializer(serializers.Serializer):
+    q = serializers.CharField(required=True, help_text="Search text in tweet content")
+    top_level = serializers.BooleanField(
+        required=False, default=False, help_text="Exclude replies when true"
+    )
+    following_only = serializers.BooleanField(
+        required=False,
+        default=False,
+        help_text="Only search tweets from followed accounts",
+    )
+
+
+@extend_schema(
+    parameters=[TweetSearchQuerySerializer],
+    responses={200: TweetSer(many=True)},
+)
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def search_tweets(request):
+    query_ser = TweetSearchQuerySerializer(data=request.query_params)
+    query_ser.is_valid(raise_exception=True)
+
+    q = query_ser.validated_data["q"].strip()
+    if not q:
+        return Response([])
+
+    qs = Tweet.objects.select_related("user")
+
+    if query_ser.validated_data["top_level"]:
+        qs = qs.filter(parent__isnull=True)
+
+    if query_ser.validated_data["following_only"]:
+        qs = qs.filter(user__followers__follower=request.user)
+
+    vector = SearchVector("content", config="english")
+    query = SearchQuery(q, config="english", search_type="websearch")
+
+    tweets = (
+        qs.annotate(
+            search=vector,
+            rank=SearchRank(vector, query),
+            similarity=TrigramWordSimilarity(q, "content"),
+        )
+        .filter(Q(search=query) | Q(content__trigram_word_similar=q))
+        .order_by("-rank", "-similarity", "-created_at")[:20]
+    )
+
+    ser = TweetSer(tweets, many=True)
+    return Response(ser.data)

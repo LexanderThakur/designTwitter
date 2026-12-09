@@ -8,4 +8,5 @@ urlpatterns = [
     path("users/unfollow/<int:followee_id>/", social_views.unfollow_user),
     path("feed/", tweet_views.feed),
     path("explore/", tweet_views.explore),
+    path("tweets/search/", tweet_views.search_tweets),
 ]
