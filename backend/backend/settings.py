@@ -26,7 +26,7 @@ SECRET_KEY = "django-insecure-kb9pzt0!_8ctw-lu$2-fyv26h!2ozmb*q_=3%_&qrawns&8i4x
 DEBUG = True
 
 ALLOWED_HOSTS = []
-
+ELASTICSEARCH_URL = "http://localhost:9200"
 
 # Application definition
 
@@ -78,12 +78,23 @@ WSGI_APPLICATION = "backend.wsgi.application"
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
+
+import dj_database_url
+
 DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
-    }
+    "default": dj_database_url.parse(
+        "postgres://postgres:postgres@localhost:5432/postgres",
+        conn_max_age=600,
+        conn_health_checks=True,
+    )
 }
+
+# DATABASES = {
+#     "default": {
+#         "ENGINE": "django.db.backends.sqlite3",
+#         "NAME": BASE_DIR / "db.sqlite3",
+#     }
+# }
 
 
 # Password validation

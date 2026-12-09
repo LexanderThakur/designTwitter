@@ -59,7 +59,7 @@ export default function TweetCard({
           <Stack sx={{ flexGrow: 1 }}>
             <Typography variant="subtitle2">{tweet.user.handle}</Typography>
             <Typography variant="caption" color="text.secondary">
-              {tweet.created_at}
+              {tweet.created_at.split("T")[0]}
             </Typography>
           </Stack>
           {followState && (

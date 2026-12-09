@@ -13,6 +13,7 @@ import Tweet from "./Tweet";
 const NAV_ITEMS = [
   { label: "Feed", path: "/" },
   { label: "Explore", path: "/explore" },
+  { label: "Search", path: "/search" },
 ];
 
 export default function NavBar() {

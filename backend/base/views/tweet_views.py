@@ -11,7 +11,7 @@ from drf_spectacular.utils import (
 )
 from rest_framework import status
 from django.shortcuts import get_object_or_404
-from ..models import Tweet
+from ..models import Tweet, Follow
 from django.db import connection
 from django.contrib.auth import get_user_model
 
@@ -188,3 +188,91 @@ def explore(request):
     return Response(
         {"results": ser.data, "count": total_count, "total_pages": total_pages}
     )
+
+
+class TweetSerializer(serializers.ModelSerializer):
+    username = serializers.CharField(source="user.username", read_only=True)
+
+    class Meta:
+        model = Tweet
+        fields = ["id", "username", "content", "parent", "likes", "created_at"]
+
+
+# tweets/views.py
+from rest_framework.views import APIView
+from rest_framework.response import Response
+
+# from .serializers import TweetSerializer
+from base.es_client import es, TWEET_INDEX
+
+
+class TweetSearchQuerySerializer(serializers.Serializer):
+    q = serializers.CharField(required=True, help_text="Search text in tweet content")
+    top_level = serializers.BooleanField(
+        required=False, default=False, help_text="Exclude replies when true"
+    )
+    following_only = serializers.BooleanField(
+        required=False,
+        default=False,
+        help_text="Only search tweets from followed accounts",
+    )
+
+
+class TweetSearchView(APIView):
+    @extend_schema(
+        parameters=[TweetSearchQuerySerializer],
+        responses={200: TweetSer(many=True)},
+    )
+    def get(self, request):
+        q = request.query_params.get("q", "").strip()
+        if not q:
+            return Response([])
+
+        filters = []
+
+        if request.query_params.get("top_level") == "true":
+            filters.append({"term": {"is_reply": False}})
+
+        if (
+            request.query_params.get("following_only") == "true"
+            and request.user.is_authenticated
+        ):
+            following_ids = list(
+                Follow.objects.filter(follower=request.user).values_list(
+                    "followee_id", flat=True
+                )
+            )
+            if not following_ids:
+                return Response([])
+            filters.append({"terms": {"user_id": following_ids}})
+
+        res = es.search(
+            index=TWEET_INDEX,
+            size=20,
+            source=False,
+            query={
+                "bool": {
+                    "must": [
+                        {
+                            "match": {
+                                "content": {
+                                    "query": q,
+                                    "fuzziness": "AUTO",
+                                }
+                            }
+                        }
+                    ],
+                    "filter": filters,
+                }
+            },
+        )
+
+        tweet_ids = [int(hit["_id"]) for hit in res["hits"]["hits"]]
+        if not tweet_ids:
+            return Response([])
+
+        tweets_by_id = Tweet.objects.select_related("user").in_bulk(tweet_ids)
+        ordered_tweets = [tweets_by_id[tid] for tid in tweet_ids if tid in tweets_by_id]
+
+        serializer = TweetSer(ordered_tweets, many=True, context={"request": request})
+        return Response(serializer.data)
