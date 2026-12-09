@@ -190,6 +190,43 @@ def explore(request):
     )
 
 
+@extend_schema(
+    parameters=[
+        inline_serializer(
+            name="page",
+            fields={"page": serializers.IntegerField(required=False, default=1)},
+        )
+    ],
+    responses={
+        200: inline_serializer(
+            name="MyTweetsResponse",
+            fields={
+                "results": TweetSer(many=True),
+                "count": serializers.IntegerField(),
+                "total_pages": serializers.IntegerField(),
+            },
+        )
+    },
+)
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def my_tweets(request):
+    page = max(1, int(request.query_params.get("page", 1)))
+
+    page_size = 10
+    skip = (page - 1) * page_size
+
+    qs = Tweet.objects.filter(user=request.user)
+    total_count = qs.count()
+    total_pages = math.ceil(total_count / page_size)
+    tweets = qs.order_by("-created_at", "-id")[skip : skip + page_size]
+
+    ser = TweetSer(tweets, many=True)
+    return Response(
+        {"results": ser.data, "count": total_count, "total_pages": total_pages}
+    )
+
+
 from django.contrib.postgres.search import (
     SearchVector,
     SearchQuery,

@@ -11,6 +11,7 @@ import {
 import Tweet from "./Tweet";
 
 const NAV_ITEMS = [
+  { label: "Profile", path: "/profile" },
   { label: "Feed", path: "/" },
   { label: "Explore", path: "/explore" },
   { label: "Search", path: "/search" },

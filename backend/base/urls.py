@@ -9,4 +9,5 @@ urlpatterns = [
     path("feed/", tweet_views.feed),
     path("explore/", tweet_views.explore),
     path("tweets/search/", tweet_views.search_tweets),
+    path("tweets/my/", tweet_views.my_tweets),
 ]

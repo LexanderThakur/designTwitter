@@ -1,7 +1,23 @@
 import { useState } from "react";
-import { Avatar, Button, Paper, Stack, Typography } from "@mui/material";
+import {
+  Avatar,
+  Button,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogContentText,
+  DialogTitle,
+  IconButton,
+  Paper,
+  Stack,
+  TextField,
+  Typography,
+} from "@mui/material";
+import EditIcon from "@mui/icons-material/Edit";
+import DeleteIcon from "@mui/icons-material/Delete";
 import { useSnackbar } from "./Contexts/SnackBarContext";
 import { followUser, unfollowUser } from "./api/socialApi";
+import { deleteTweet, editTweet } from "./api/tweetApi";
 
 const DEFAULT_TWEET = {
   id: 7,
@@ -27,9 +43,16 @@ export default function TweetCard({
   onLike,
   onReply,
   followAction,
+  isOwner = false,
+  onUpdated,
+  onDeleted,
 }) {
   const { showSnackbar } = useSnackbar();
   const [followState, setFollowState] = useState(followAction);
+  const [editOpen, setEditOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [editContent, setEditContent] = useState(tweet.content);
+  const [loading, setLoading] = useState(false);
   const isFollowing = followState === "unfollow" || followState === "following";
 
   async function handleFollowToggle() {
@@ -51,6 +74,43 @@ export default function TweetCard({
     }
   }
 
+  function handleOpenEdit() {
+    setEditContent(tweet.content);
+    setEditOpen(true);
+  }
+
+  async function handleEditSubmit(e) {
+    e.preventDefault();
+    const trimmed = editContent.trim();
+    if (!trimmed) return;
+
+    setLoading(true);
+    try {
+      await editTweet(tweet.id, trimmed);
+      setEditOpen(false);
+      showSnackbar("Tweet updated");
+      onUpdated?.(tweet.id, trimmed);
+    } catch (error) {
+      showSnackbar(error?.response?.data?.detail || "Failed to update tweet");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleDeleteConfirm() {
+    setLoading(true);
+    try {
+      await deleteTweet(tweet.id);
+      setDeleteOpen(false);
+      showSnackbar("Tweet deleted");
+      onDeleted?.(tweet.id);
+    } catch (error) {
+      showSnackbar(error?.response?.data?.detail || "Failed to delete tweet");
+    } finally {
+      setLoading(false);
+    }
+  }
+
   return (
     <Paper variant="outlined" sx={{ p: 2, borderRadius: 2 }}>
       <Stack spacing={1.5}>
@@ -62,15 +122,35 @@ export default function TweetCard({
               {tweet.created_at.split("T")[0]}
             </Typography>
           </Stack>
-          {followState && (
-            <Button
-              size="small"
-              variant="outlined"
-              color={isFollowing ? "inherit" : "primary"}
-              onClick={handleFollowToggle}
-            >
-              {FOLLOW_LABELS[followState]}
-            </Button>
+          {isOwner ? (
+            <Stack direction="row" spacing={0.5}>
+              <IconButton
+                size="small"
+                aria-label="Edit tweet"
+                onClick={handleOpenEdit}
+              >
+                <EditIcon fontSize="small" />
+              </IconButton>
+              <IconButton
+                size="small"
+                color="error"
+                aria-label="Delete tweet"
+                onClick={() => setDeleteOpen(true)}
+              >
+                <DeleteIcon fontSize="small" />
+              </IconButton>
+            </Stack>
+          ) : (
+            followState && (
+              <Button
+                size="small"
+                variant="outlined"
+                color={isFollowing ? "inherit" : "primary"}
+                onClick={handleFollowToggle}
+              >
+                {FOLLOW_LABELS[followState]}
+              </Button>
+            )
           )}
         </Stack>
 
@@ -87,6 +167,70 @@ export default function TweetCard({
           )}
         </Stack>
       </Stack>
+
+      <Dialog
+        open={editOpen}
+        onClose={() => !loading && setEditOpen(false)}
+        fullWidth
+        maxWidth="sm"
+      >
+        <form onSubmit={handleEditSubmit}>
+          <DialogTitle>Edit Tweet</DialogTitle>
+          <DialogContent>
+            <TextField
+              autoFocus
+              multiline
+              rows={4}
+              fullWidth
+              margin="dense"
+              value={editContent}
+              onChange={(e) => setEditContent(e.target.value)}
+              inputProps={{ maxLength: 255 }}
+              helperText={`${editContent.length}/255`}
+            />
+          </DialogContent>
+          <DialogActions sx={{ px: 3, pb: 2 }}>
+            <Button onClick={() => setEditOpen(false)} disabled={loading}>
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              variant="contained"
+              disabled={loading || !editContent.trim()}
+            >
+              {loading ? "Saving..." : "Save"}
+            </Button>
+          </DialogActions>
+        </form>
+      </Dialog>
+
+      <Dialog
+        open={deleteOpen}
+        onClose={() => !loading && setDeleteOpen(false)}
+        fullWidth
+        maxWidth="xs"
+      >
+        <DialogTitle>Delete Tweet</DialogTitle>
+        <DialogContent>
+          <DialogContentText>
+            Are you sure you want to delete this tweet? This action cannot be
+            undone.
+          </DialogContentText>
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2 }}>
+          <Button onClick={() => setDeleteOpen(false)} disabled={loading}>
+            Cancel
+          </Button>
+          <Button
+            color="error"
+            variant="contained"
+            onClick={handleDeleteConfirm}
+            disabled={loading}
+          >
+            {loading ? "Deleting..." : "Delete"}
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Paper>
   );
 }

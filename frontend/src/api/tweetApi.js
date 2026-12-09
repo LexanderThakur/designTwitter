@@ -35,3 +35,20 @@ export const search = async (q = "") => {
 
   return response.data;
 };
+export const mine = async (page = 1) => {
+  const response = await api.get("/tweets/my/", {
+    params: {
+      page: page,
+    },
+  });
+
+  return response.data;
+};
+
+export const editTweet = async (tweetId, content) => {
+  await api.patch(`/tweets/${tweetId}/`, { content });
+};
+
+export const deleteTweet = async (tweetId) => {
+  await api.delete(`/tweets/${tweetId}/`);
+};

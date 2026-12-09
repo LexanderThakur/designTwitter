@@ -6,6 +6,7 @@ import { useNavigate, BrowserRouter } from "react-router-dom";
 import Explore from "./Explore";
 import Search from "./Search";
 import SnackbarP from "./Contexts/SnackBarContext";
+import Profile from "./Profile";
 export default function App() {
   return (
     <SnackbarP>
@@ -34,6 +35,14 @@ export default function App() {
             element={
               <Protected>
                 <Search />
+              </Protected>
+            }
+          ></Route>
+          <Route
+            path="/profile"
+            element={
+              <Protected>
+                <Profile />
               </Protected>
             }
           ></Route>
