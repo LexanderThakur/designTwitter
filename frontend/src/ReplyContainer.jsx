@@ -50,8 +50,6 @@ export default function ReplyContainer({ open, tweet, onClose }) {
 
   if (!open) return null;
 
-  const replyList = replies ?? tweet?.replies ?? [];
-
   return (
     <Paper
       elevation={6}
@@ -75,7 +73,7 @@ export default function ReplyContainer({ open, tweet, onClose }) {
     >
       <Stack direction="row" alignItems="center" justifyContent="space-between">
         <Typography variant="subtitle1" fontWeight={600}>
-          {tweet?.user?.handle ? `Replies to @${tweet.user.handle}` : "Replies"}
+          Replies
         </Typography>
         <IconButton size="small" aria-label="Close replies" onClick={onClose}>
           <CloseIcon fontSize="small" />
@@ -85,13 +83,13 @@ export default function ReplyContainer({ open, tweet, onClose }) {
       <Divider />
 
       <Box sx={{ flexGrow: 1, overflowY: "auto", minHeight: 140 }}>
-        {replyList.length === 0 ? (
+        {replies.length === 0 ? (
           <Typography variant="body2" color="text.secondary">
             No replies yet.
           </Typography>
         ) : (
           <Stack spacing={1.5}>
-            {replyList.map((reply) => (
+            {replies.map((reply) => (
               <ReplyCard key={reply.id} reply={reply} level={0} />
             ))}
           </Stack>
@@ -108,7 +106,7 @@ export default function ReplyContainer({ open, tweet, onClose }) {
           fullWidth
           placeholder="Write a reply..."
         />
-        <Button variant="contained" size="small" onClick={() => handle_reply()}>
+        <Button variant="contained" size="small" onClick={handle_reply}>
           Reply
         </Button>
       </Stack>

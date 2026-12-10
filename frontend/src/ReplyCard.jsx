@@ -1,24 +1,21 @@
 import { useState } from "react";
-import { Avatar, Button, Stack, TextField, Typography } from "@mui/material";
+import {
+  Avatar,
+  Box,
+  Button,
+  Stack,
+  TextField,
+  Typography,
+} from "@mui/material";
+import { createTweet, get_replies } from "./api/tweetApi";
+import { useSnackbar } from "./Contexts/SnackBarContext";
 
-const MAX_INDENT_LEVEL = 3;
-const INDENT_STEP = 2;
+const MAX_INDENT_LEVEL = 5;
+const INDENT_STEP = 2.5;
 
-const DEFAULT_REPLY = {
-  id: 1,
-  user: { id: 2, handle: "alex" },
-  created_at: "2026-12-10T10:00:00Z",
-  content: "This is a dummy reply!",
-  likes: 3,
-  replies: [],
-};
-
-export default function ReplyCard({
-  reply = DEFAULT_REPLY,
-  level = 0,
-  onLike,
-  onReply,
-}) {
+export default function ReplyCard({ reply, level = 0 }) {
+  const { showSnackbar } = useSnackbar();
+  const [replies, setReplies] = useState([]);
   const [showReplies, setShowReplies] = useState(false);
   const [replyOpen, setReplyOpen] = useState(false);
   const [replyText, setReplyText] = useState("");
@@ -26,21 +23,53 @@ export default function ReplyCard({
   const indentLevel = Math.min(level, MAX_INDENT_LEVEL);
   const handle = reply.user?.handle || "user";
   const createdDate = reply.created_at ? reply.created_at.split("T")[0] : "";
-  const childCount = reply.replies?.length ?? 0;
 
-  function handleReplySubmit(e) {
-    e.preventDefault();
+  async function handle_get_replies() {
+    try {
+      const data = await get_replies(reply.id);
+      if (!data || data.length === 0) {
+        showSnackbar("No replies yet");
+        return;
+      }
+      setReplies(data);
+      setShowReplies(true);
+    } catch (error) {
+      console.log(error);
+      showSnackbar(error?.response?.detail || "Failed to fetch replies");
+    }
+  }
+
+  function handleToggleReplies() {
+    if (showReplies) {
+      setShowReplies(false);
+      return;
+    }
+    handle_get_replies();
+  }
+
+  async function handle_reply(e) {
+    e?.preventDefault();
     const trimmed = replyText.trim();
-    if (!trimmed) return;
-    onReply?.(reply, trimmed);
-    setReplyText("");
-    setReplyOpen(false);
+    if (!trimmed) {
+      showSnackbar("Cant make empty reply");
+      return;
+    }
+
+    try {
+      await createTweet(trimmed, reply.id);
+      setReplyText("");
+      setReplyOpen(false);
+      await handle_get_replies();
+      showSnackbar("Replied Succesfully");
+    } catch (error) {
+      console.log(error);
+      showSnackbar(error?.response?.detail || "Failed to reply.");
+    }
   }
 
   return (
-    <Stack spacing={1}>
-      <Stack
-        spacing={0.75}
+    <Stack useFlexGap spacing={1}>
+      <Box
         sx={{
           ml: indentLevel * INDENT_STEP,
           pl: indentLevel > 0 ? 1.5 : 0,
@@ -49,6 +78,7 @@ export default function ReplyCard({
           py: 0.5,
         }}
       >
+        <Stack useFlexGap spacing={0.75}>
         <Stack direction="row" spacing={1} alignItems="center">
           <Avatar sx={{ width: 24, height: 24, fontSize: "0.75rem" }}>
             {handle.charAt(0).toUpperCase()}
@@ -69,32 +99,23 @@ export default function ReplyCard({
           <Button
             size="small"
             sx={{ minWidth: 0, px: 0.5 }}
-            onClick={() => onLike?.(reply.id)}
-          >
-            Like ({reply.likes ?? 0})
-          </Button>
-          <Button
-            size="small"
-            sx={{ minWidth: 0, px: 0.5 }}
             onClick={() => setReplyOpen((prev) => !prev)}
           >
             Reply
           </Button>
-          {childCount > 0 && (
-            <Button
-              size="small"
-              sx={{ minWidth: 0, px: 0.5 }}
-              onClick={() => setShowReplies((prev) => !prev)}
-            >
-              {showReplies ? "Hide replies" : `View replies (${childCount})`}
-            </Button>
-          )}
+          <Button
+            size="small"
+            sx={{ minWidth: 0, px: 0.5 }}
+            onClick={handleToggleReplies}
+          >
+            {showReplies ? "Hide replies" : "View replies"}
+          </Button>
         </Stack>
 
         {replyOpen && (
           <Stack
             component="form"
-            onSubmit={handleReplySubmit}
+            onSubmit={handle_reply}
             direction="row"
             spacing={1}
             alignItems="center"
@@ -122,17 +143,16 @@ export default function ReplyCard({
             </Button>
           </Stack>
         )}
-      </Stack>
+        </Stack>
+      </Box>
 
-      {showReplies && childCount > 0 && (
-        <Stack spacing={1}>
-          {reply.replies.map((childReply) => (
+      {showReplies && replies.length > 0 && (
+        <Stack useFlexGap spacing={1}>
+          {replies.map((childReply) => (
             <ReplyCard
               key={childReply.id}
               reply={childReply}
               level={level + 1}
-              onLike={onLike}
-              onReply={onReply}
             />
           ))}
         </Stack>
