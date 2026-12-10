@@ -136,7 +136,7 @@ class FeedQuerySerializer(serializers.Serializer):
 @permission_classes([IsAuthenticated])
 def feed(request):
     page = max(1, int(request.query_params.get("page", 1)))
-    page_size = 10
+    page_size = 4
     skip = (page - 1) * page_size
 
     qs = Tweet.objects.filter(user__followers__follower=request.user).exclude(
@@ -171,7 +171,7 @@ def feed(request):
 def explore(request):
     page = max(1, int(request.query_params.get("page", 1)))
 
-    page_size = 10
+    page_size = 4
     skip = (page - 1) * page_size
 
     qs = (
@@ -213,7 +213,7 @@ def explore(request):
 def my_tweets(request):
     page = max(1, int(request.query_params.get("page", 1)))
 
-    page_size = 10
+    page_size = 4
     skip = (page - 1) * page_size
 
     qs = Tweet.objects.filter(user=request.user)
@@ -225,6 +225,32 @@ def my_tweets(request):
     return Response(
         {"results": ser.data, "count": total_count, "total_pages": total_pages}
     )
+
+
+@extend_schema(
+    parameters=[
+        inline_serializer(
+            name="tweet", fields={"tweet": serializers.IntegerField(required=True)}
+        )
+    ],
+    responses={
+        200: inline_serializer(
+            name="RepliesResponse", fields={"results": TweetSer(many=True)}
+        )
+    },
+)
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def replies(request):
+    tweet_id = request.query_params.get("tweet", None)
+
+    if not tweet_id:
+        return Response({"replies": []}, status=200)
+
+    qs = Tweet.objects.filter(parent=tweet_id).order_by("-created_at", "-id")
+
+    ser = TweetSer(qs, many=True)
+    return Response({"replies": ser.data}, status=200)
 
 
 from django.contrib.postgres.search import (

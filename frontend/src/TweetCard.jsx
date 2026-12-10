@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
 import {
   Avatar,
   Button,
@@ -16,9 +16,10 @@ import {
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
 import { useSnackbar } from "./Contexts/SnackBarContext";
+import { ReplyContext } from "./Container";
 import { followUser, unfollowUser } from "./api/socialApi";
 import { deleteTweet, editTweet } from "./api/tweetApi";
-
+import ReplyIcon from "@mui/icons-material/Reply";
 const DEFAULT_TWEET = {
   id: 7,
   user: {
@@ -41,13 +42,14 @@ const FOLLOW_LABELS = {
 export default function TweetCard({
   tweet = DEFAULT_TWEET,
   onLike,
-  onReply,
+
   followAction,
   isOwner = false,
   onUpdated,
   onDeleted,
 }) {
   const { showSnackbar } = useSnackbar();
+  const replyContext = useContext(ReplyContext);
   const [followState, setFollowState] = useState(followAction);
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -112,7 +114,7 @@ export default function TweetCard({
   }
 
   return (
-    <Paper variant="outlined" sx={{ p: 2, borderRadius: 2 }}>
+    <Paper variant="outlined" sx={{ p: 2, borderRadius: 2, width: 380 }}>
       <Stack spacing={1.5}>
         <Stack direction="row" spacing={1.5} alignItems="center">
           <Avatar>{tweet.user.handle.toUpperCase()}</Avatar>
@@ -154,17 +156,26 @@ export default function TweetCard({
           )}
         </Stack>
 
-        <Typography variant="body1">{tweet.content}</Typography>
+        <Typography variant="body1" sx={{ overflowWrap: "anywhere" }}>
+          {tweet.content}
+        </Typography>
 
         <Stack direction="row" spacing={1}>
           <Button size="small" onClick={() => onLike?.(tweet.id)}>
             Like ({tweet.likes})
           </Button>
-          {onReply && (
-            <Button size="small" onClick={() => onReply(tweet)}>
-              Reply
-            </Button>
-          )}
+          <ReplyIcon
+            onClick={() => {
+              replyContext?.setActiveTweet(tweet.id);
+              replyContext?.openReplies(tweet.id);
+            }}
+            sx={{
+              color: "rgb(30, 168, 218)",
+              "&:hover": {
+                cursor: "pointer",
+              },
+            }}
+          />
         </Stack>
       </Stack>
 

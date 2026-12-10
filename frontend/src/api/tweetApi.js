@@ -1,8 +1,9 @@
 import api from "./axios";
 
-export const createTweet = async (content) => {
+export const createTweet = async (content, parent = null) => {
   const response = await api.post("/tweets/", {
     content,
+    parent: parent,
   });
 };
 
@@ -51,4 +52,13 @@ export const editTweet = async (tweetId, content) => {
 
 export const deleteTweet = async (tweetId) => {
   await api.delete(`/tweets/${tweetId}/`);
+};
+
+export const get_replies = async (tweetId) => {
+  const response = await api.get("/tweets/replies/", {
+    params: {
+      tweet: tweetId,
+    },
+  });
+  return response.data.replies;
 };
