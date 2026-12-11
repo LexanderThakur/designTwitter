@@ -11,8 +11,7 @@ from drf_spectacular.utils import (
 )
 from rest_framework import status
 from django.shortcuts import get_object_or_404
-from ..models import Tweet
-from django.db import connection
+from ..models import Follow, Like, Tweet
 from django.contrib.auth import get_user_model
 
 User = get_user_model()
@@ -55,6 +54,7 @@ def create_tweet(request):
 
 class TweetSer(serializers.ModelSerializer):
     user = UserSer()
+    is_liked = serializers.BooleanField(read_only=True, default=False)
 
     class Meta:
         model = Tweet
@@ -110,11 +110,6 @@ def tweet_edit(request, tweet_id):
 #
 
 
-def dictfetchall(cursor):
-    columns = [col[0] for col in cursor.description]
-    return [dict(zip(columns, row)) for row in cursor.fetchall()]
-
-
 class FeedQuerySerializer(serializers.Serializer):
     page = serializers.IntegerField(required=False, default=1)
 
@@ -139,13 +134,32 @@ def feed(request):
     page_size = 4
     skip = (page - 1) * page_size
 
-    qs = Tweet.objects.filter(
-        user__followers__follower=request.user, parent__isnull=True
-    ).exclude(user=request.user)
-    total_count = qs.count()
-    total_pages = math.ceil(total_count / page_size)
-    tweets = qs.order_by("-created_at", "-id")[skip : skip + page_size]
+    tweet_table = Tweet._meta.db_table
+    follow_table = Follow._meta.db_table
+    like_table = Like._meta.db_table
 
+    tweets = list(
+        Tweet.objects.raw(
+            f"""
+            SELECT t.*,
+                   (l.id IS NOT NULL) AS is_liked,
+                   COUNT(*) OVER() AS total_count
+            FROM {tweet_table} t
+            INNER JOIN {follow_table} f
+              ON f.followee_id = t.user_id AND f.follower_id = %s
+            LEFT JOIN {like_table} l
+              ON l.tweet_id = t.id AND l.user_id = %s
+            WHERE t.parent_id IS NULL
+              AND t.user_id <> %s
+            ORDER BY t.created_at DESC, t.id DESC
+            LIMIT %s OFFSET %s
+            """,
+            [request.user.id, request.user.id, request.user.id, page_size, skip],
+        ).prefetch_related("user")
+    )
+
+    total_count = tweets[0].total_count if tweets else 0
+    total_pages = math.ceil(total_count / page_size)
     ser = TweetSer(tweets, many=True)
 
     return Response(
@@ -174,16 +188,33 @@ def explore(request):
     page_size = 4
     skip = (page - 1) * page_size
 
-    qs = (
-        Tweet.objects.all()
-        .exclude(user__followers__follower=request.user)
-        .exclude(user=request.user)
-        .exclude(parent__isnull=False)
-    )
-    total_count = qs.count()
-    total_pages = math.ceil(total_count / page_size)
-    tweets = qs.order_by("-created_at", "-id")[skip : skip + page_size]
+    tweet_table = Tweet._meta.db_table
+    follow_table = Follow._meta.db_table
+    like_table = Like._meta.db_table
 
+    tweets = list(
+        Tweet.objects.raw(
+            f"""
+            SELECT t.*,
+                   (l.id IS NOT NULL) AS is_liked,
+                   COUNT(*) OVER() AS total_count
+            FROM {tweet_table} t
+            LEFT JOIN {follow_table} f
+              ON f.followee_id = t.user_id AND f.follower_id = %s
+            LEFT JOIN {like_table} l
+              ON l.tweet_id = t.id AND l.user_id = %s
+            WHERE f.id IS NULL
+              AND t.user_id <> %s
+              AND t.parent_id IS NULL
+            ORDER BY t.created_at DESC, t.id DESC
+            LIMIT %s OFFSET %s
+            """,
+            [request.user.id, request.user.id, request.user.id, page_size, skip],
+        ).prefetch_related("user")
+    )
+
+    total_count = tweets[0].total_count if tweets else 0
+    total_pages = math.ceil(total_count / page_size)
     ser = TweetSer(tweets, many=True)
 
     return Response(
@@ -217,11 +248,28 @@ def my_tweets(request):
     page_size = 4
     skip = (page - 1) * page_size
 
-    qs = Tweet.objects.filter(user=request.user)
-    total_count = qs.count()
-    total_pages = math.ceil(total_count / page_size)
-    tweets = qs.order_by("-created_at", "-id")[skip : skip + page_size]
+    tweet_table = Tweet._meta.db_table
+    like_table = Like._meta.db_table
 
+    tweets = list(
+        Tweet.objects.raw(
+            f"""
+            SELECT t.*,
+                   (l.id IS NOT NULL) AS is_liked,
+                   COUNT(*) OVER() AS total_count
+            FROM {tweet_table} t
+            LEFT JOIN {like_table} l
+              ON l.tweet_id = t.id AND l.user_id = %s
+            WHERE t.user_id = %s
+            ORDER BY t.created_at DESC, t.id DESC
+            LIMIT %s OFFSET %s
+            """,
+            [request.user.id, request.user.id, page_size, skip],
+        ).prefetch_related("user")
+    )
+
+    total_count = tweets[0].total_count if tweets else 0
+    total_pages = math.ceil(total_count / page_size)
     ser = TweetSer(tweets, many=True)
     return Response(
         {"results": ser.data, "count": total_count, "total_pages": total_pages}
@@ -248,9 +296,25 @@ def replies(request):
     if not tweet_id:
         return Response({"replies": []}, status=200)
 
-    qs = Tweet.objects.filter(parent=tweet_id).order_by("-created_at", "-id")
+    tweet_table = Tweet._meta.db_table
+    like_table = Like._meta.db_table
 
-    ser = TweetSer(qs, many=True)
+    tweets = list(
+        Tweet.objects.raw(
+            f"""
+            SELECT t.*,
+                   (l.id IS NOT NULL) AS is_liked
+            FROM {tweet_table} t
+            LEFT JOIN {like_table} l
+              ON l.tweet_id = t.id AND l.user_id = %s
+            WHERE t.parent_id = %s
+            ORDER BY t.created_at DESC, t.id DESC
+            """,
+            [request.user.id, tweet_id],
+        ).prefetch_related("user")
+    )
+
+    ser = TweetSer(tweets, many=True)
     return Response({"replies": ser.data}, status=200)
 
 

@@ -32,3 +32,13 @@ class Follow(models.Model):
                 fields=["follower", "followee"], name="follow_link_unique"
             )
         ]
+
+
+class Like(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    tweet = models.ForeignKey(Tweet, on_delete=models.CASCADE)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["user", "tweet"], name="Like link unique")
+        ]

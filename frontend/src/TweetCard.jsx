@@ -15,11 +15,18 @@ import {
 } from "@mui/material";
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
+import FavoriteIcon from "@mui/icons-material/Favorite";
+import FavoriteBorderIcon from "@mui/icons-material/FavoriteBorder";
+import ChatBubbleOutlineOutlinedIcon from "@mui/icons-material/ChatBubbleOutlineOutlined";
 import { useSnackbar } from "./Contexts/SnackBarContext";
 import { ReplyContext } from "./Container";
-import { followUser, unfollowUser } from "./api/socialApi";
+import {
+  followUser,
+  likeTweet,
+  unfollowUser,
+  unlikeTweet,
+} from "./api/socialApi";
 import { deleteTweet, editTweet } from "./api/tweetApi";
-import ReplyIcon from "@mui/icons-material/Reply";
 const DEFAULT_TWEET = {
   id: 7,
   user: {
@@ -55,6 +62,9 @@ export default function TweetCard({
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [editContent, setEditContent] = useState(tweet.content);
   const [loading, setLoading] = useState(false);
+  const [liked, setLiked] = useState(Boolean(tweet.is_liked));
+  const [likeCount, setLikeCount] = useState(tweet.likes ?? 0);
+  const [likeLoading, setLikeLoading] = useState(false);
   const isFollowing = followState === "unfollow" || followState === "following";
 
   async function handleFollowToggle() {
@@ -73,6 +83,32 @@ export default function TweetCard({
         error?.response?.data?.detail ||
           (isFollowing ? "Failed to unfollow user" : "Failed to follow user"),
       );
+    }
+  }
+
+  async function handleLikeToggle() {
+    if (likeLoading) return;
+
+    setLikeLoading(true);
+    try {
+      if (liked) {
+        await unlikeTweet(tweet.id);
+        setLiked(false);
+        setLikeCount((prev) => Math.max(0, prev - 1));
+        onLike?.(tweet.id, false);
+      } else {
+        await likeTweet(tweet.id);
+        setLiked(true);
+        setLikeCount((prev) => prev + 1);
+        onLike?.(tweet.id, true);
+      }
+    } catch (error) {
+      showSnackbar(
+        error?.response?.data?.detail ||
+          (liked ? "Failed to unlike tweet" : "Failed to like tweet"),
+      );
+    } finally {
+      setLikeLoading(false);
     }
   }
 
@@ -160,22 +196,56 @@ export default function TweetCard({
           {tweet.content}
         </Typography>
 
-        <Stack direction="row" spacing={1}>
-          <Button size="small" onClick={() => onLike?.(tweet.id)}>
-            Like ({tweet.likes})
-          </Button>
-          <ReplyIcon
+        <Stack direction="row" spacing={3} alignItems="center" sx={{ pt: 0.5 }}>
+          <Stack direction="row" spacing={0.5} alignItems="center">
+            <IconButton
+              size="small"
+              aria-label={liked ? "Unlike tweet" : "Like tweet"}
+              disabled={likeLoading}
+              onClick={handleLikeToggle}
+              sx={{
+                color: liked ? "#e0245e" : "text.secondary",
+                "&:hover": {
+                  color: "#e0245e",
+                  bgcolor: "rgba(224, 36, 94, 0.08)",
+                },
+              }}
+            >
+              {liked ? (
+                <FavoriteIcon fontSize="small" />
+              ) : (
+                <FavoriteBorderIcon fontSize="small" />
+              )}
+            </IconButton>
+            <Typography
+              variant="body2"
+              sx={{
+                color: liked ? "#e0245e" : "text.secondary",
+                fontWeight: liked ? 600 : 400,
+                userSelect: "none",
+              }}
+            >
+              {likeCount}
+            </Typography>
+          </Stack>
+
+          <IconButton
+            size="small"
+            aria-label="Reply to tweet"
             onClick={() => {
               replyContext?.setActiveTweet(tweet.id);
               replyContext?.openReplies(tweet.id);
             }}
             sx={{
-              color: "rgb(30, 168, 218)",
+              color: "text.secondary",
               "&:hover": {
-                cursor: "pointer",
+                color: "#1d9bf0",
+                bgcolor: "rgba(29, 155, 240, 0.1)",
               },
             }}
-          />
+          >
+            <ChatBubbleOutlineOutlinedIcon fontSize="small" />
+          </IconButton>
         </Stack>
       </Stack>
 

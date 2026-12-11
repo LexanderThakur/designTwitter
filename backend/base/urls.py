@@ -11,4 +11,6 @@ urlpatterns = [
     path("tweets/search/", tweet_views.search_tweets),
     path("tweets/my/", tweet_views.my_tweets),
     path("tweets/replies/", tweet_views.replies),
+    path("social/like/<int:tweet_id>/", social_views.like_tweet),
+    path("social/unlike/<int:tweet_id>/", social_views.unlike_tweet),
 ]
