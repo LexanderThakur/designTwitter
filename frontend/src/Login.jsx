@@ -41,6 +41,8 @@ export default function Login() {
       setError(
         err?.response?.data?.detail ||
           err?.response?.data?.error ||
+          err.response?.data?.email ||
+          err.response?.data?.handle ||
           "Authentication failed.",
       );
     } finally {

@@ -139,9 +139,9 @@ def feed(request):
     page_size = 4
     skip = (page - 1) * page_size
 
-    qs = Tweet.objects.filter(user__followers__follower=request.user).exclude(
-        user=request.user
-    )
+    qs = Tweet.objects.filter(
+        user__followers__follower=request.user, parent__isnull=True
+    ).exclude(user=request.user)
     total_count = qs.count()
     total_pages = math.ceil(total_count / page_size)
     tweets = qs.order_by("-created_at", "-id")[skip : skip + page_size]
@@ -178,6 +178,7 @@ def explore(request):
         Tweet.objects.all()
         .exclude(user__followers__follower=request.user)
         .exclude(user=request.user)
+        .exclude(parent__isnull=False)
     )
     total_count = qs.count()
     total_pages = math.ceil(total_count / page_size)

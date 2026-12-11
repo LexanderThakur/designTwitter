@@ -26,3 +26,4 @@ from django.contrib.auth.models import AbstractUser, BaseUserManager, UserManage
 
 class User(AbstractUser):
     handle = models.CharField(max_length=80, unique=True)
+    email = models.EmailField(unique=True)
