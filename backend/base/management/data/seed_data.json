@@ -1,0 +1,131 @@
+{
+  "users": [
+    {
+      "handle": "alexdev",
+      "email": "alex@example.com",
+      "password": "Password123!"
+    },
+    {
+      "handle": "mayacodes",
+      "email": "maya@example.com",
+      "password": "Password123!"
+    },
+    {
+      "handle": "samui",
+      "email": "sam@example.com",
+      "password": "Password123!"
+    },
+    {
+      "handle": "jordanops",
+      "email": "jordan@example.com",
+      "password": "Password123!"
+    },
+    {
+      "handle": "priyaml",
+      "email": "priya@example.com",
+      "password": "Password123!"
+    }
+  ],
+  "posts": [
+    {
+      "id": 1,
+      "user": "alexdev",
+      "content": "Just migrated our backend to Django 5. Everything feels noticeably cleaner.",
+      "parent": null,
+      "likes": 14
+    },
+    {
+      "id": 2,
+      "user": "mayacodes",
+      "content": "Unpopular opinion: boring tech stacks ship faster and wake you up less at 3 AM.",
+      "parent": null,
+      "likes": 42
+    },
+    {
+      "id": 3,
+      "user": "samui",
+      "content": "Spent two hours nudging a button 2px to the left. Worth every second.",
+      "parent": null,
+      "likes": 29
+    },
+    {
+      "id": 4,
+      "user": "jordanops",
+      "content": "Reminder: if you haven't tested your database backups, you don't have backups.",
+      "parent": null,
+      "likes": 67
+    },
+    {
+      "id": 5,
+      "user": "priyaml",
+      "content": "Cleaned the dataset for 4 days, trained the model in 20 minutes. Classic ML.",
+      "parent": null,
+      "likes": 51
+    },
+    {
+      "id": 6,
+      "user": "alexdev",
+      "content": "Coffee count today: 3. Bugs fixed: 2. Bugs introduced: TBD.",
+      "parent": null,
+      "likes": 18
+    }
+  ],
+  "replies": [
+    {
+      "id": 7,
+      "user": "mayacodes",
+      "content": "Nice! Did you hit any breaking changes with your custom User model?",
+      "parent": 1,
+      "likes": 3
+    },
+    {
+      "id": 8,
+      "user": "alexdev",
+      "content": "Zero issues on the User model—only had to update a couple of old third-party packages.",
+      "parent": 7,
+      "likes": 2
+    },
+    {
+      "id": 9,
+      "user": "jordanops",
+      "content": "Not even unpopular anymore. Postgres + a monolith solves 95% of problems.",
+      "parent": 2,
+      "likes": 19
+    },
+    {
+      "id": 10,
+      "user": "priyaml",
+      "content": "Co-signing this after spending all week debugging a distributed queue.",
+      "parent": 2,
+      "likes": 8
+    },
+    {
+      "id": 11,
+      "user": "alexdev",
+      "content": "Optical alignment is real and nobody can convince me otherwise.",
+      "parent": 3,
+      "likes": 6
+    },
+    {
+      "id": 12,
+      "user": "mayacodes",
+      "content": "Learned this the hard way. Automated restore tests every Sunday now.",
+      "parent": 4,
+      "likes": 11
+    },
+    {
+      "id": 13,
+      "user": "samui",
+      "content": "80% data janitor, 20% actual modeling.",
+      "parent": 5,
+      "likes": 9
+    },
+    {
+      "id": 14,
+      "user": "jordanops",
+      "content": "Wait until you deploy on Friday to find out that last number.",
+      "parent": 6,
+      "likes": 7
+    }
+  ]
+}
