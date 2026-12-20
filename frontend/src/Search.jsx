@@ -4,7 +4,7 @@ import TweetCard from "./TweetCard";
 import { TextField, Stack, InputAdornment } from "@mui/material";
 import { useState, useEffect } from "react";
 import SearchIcon from "@mui/icons-material/Search";
-import { useSnackbar } from "./Contexts/SnackBarContext";
+import { useSnackbar } from "./Contexts/SnackbarContext";
 import { search } from "./api/tweetApi";
 
 export default function Search() {

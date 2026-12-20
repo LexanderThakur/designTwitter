@@ -4,7 +4,7 @@ import TweetCard from "./TweetCard";
 import { Pagination } from "@mui/material";
 import { useState, useEffect } from "react";
 
-import { useSnackbar } from "./Contexts/SnackBarContext";
+import { useSnackbar } from "./Contexts/SnackbarContext";
 import { explore } from "./api/tweetApi";
 export default function Explore() {
   const { showSnackbar } = useSnackbar();

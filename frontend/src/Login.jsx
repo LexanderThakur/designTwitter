@@ -11,7 +11,7 @@ import {
 } from "@mui/material";
 import { register, login } from "./api/authApi";
 
-import { useSnackbar } from "./Contexts/SnackBarContext";
+import { useSnackbar } from "./Contexts/SnackbarContext";
 
 export default function Login() {
   const navigate = useNavigate();

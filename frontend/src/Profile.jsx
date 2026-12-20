@@ -4,7 +4,7 @@ import Container from "./Container";
 import TweetCard from "./TweetCard";
 import { mine } from "./api/tweetApi";
 import { useState, useEffect } from "react";
-import { useSnackbar } from "./Contexts/SnackBarContext";
+import { useSnackbar } from "./Contexts/SnackbarContext";
 export default function Profile() {
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(0);

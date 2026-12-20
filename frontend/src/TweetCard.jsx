@@ -18,7 +18,7 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import FavoriteIcon from "@mui/icons-material/Favorite";
 import FavoriteBorderIcon from "@mui/icons-material/FavoriteBorder";
 import ChatBubbleOutlineOutlinedIcon from "@mui/icons-material/ChatBubbleOutlineOutlined";
-import { useSnackbar } from "./Contexts/SnackBarContext";
+import { useSnackbar } from "./Contexts/SnackbarContext";
 import { ReplyContext } from "./Container";
 import {
   followUser,

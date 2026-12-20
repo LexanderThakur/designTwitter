@@ -11,7 +11,7 @@ import {
 import CloseIcon from "@mui/icons-material/Close";
 import ReplyCard from "./ReplyCard";
 import { useState, useEffect } from "react";
-import { useSnackbar } from "./Contexts/SnackBarContext";
+import { useSnackbar } from "./Contexts/SnackbarContext";
 import { createTweet, get_replies } from "./api/tweetApi";
 export default function ReplyContainer({ open, tweet, onClose }) {
   const { showSnackbar } = useSnackbar();

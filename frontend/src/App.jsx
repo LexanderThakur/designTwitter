@@ -5,7 +5,7 @@ import Protected from "./Protected";
 import { useNavigate, BrowserRouter } from "react-router-dom";
 import Explore from "./Explore";
 import Search from "./Search";
-import SnackbarP from "./Contexts/SnackBarContext";
+import SnackbarP from "./Contexts/SnackbarContext";
 import Profile from "./Profile";
 export default function App() {
   return (

@@ -8,7 +8,7 @@ import {
   Typography,
 } from "@mui/material";
 import { createTweet, get_replies } from "./api/tweetApi";
-import { useSnackbar } from "./Contexts/SnackBarContext";
+import { useSnackbar } from "./Contexts/SnackbarContext";
 
 const MAX_INDENT_LEVEL = 5;
 const INDENT_STEP = 2.5;

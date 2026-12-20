@@ -9,7 +9,7 @@ import {
   TextField,
 } from "@mui/material";
 import api from "./api/axios";
-import { useSnackbar } from "./Contexts/SnackBarContext";
+import { useSnackbar } from "./Contexts/SnackbarContext";
 export default function Tweet({ open, onClose }) {
   const [content, setContent] = useState("");
   const [error, setError] = useState("");
