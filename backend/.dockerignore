@@ -1,0 +1,11 @@
+.env
+backend/.env
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Django
+db.sqlite3
+media/
+staticfiles/

@@ -79,10 +79,17 @@ WSGI_APPLICATION = "backend.wsgi.application"
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 import dj_database_url
+from dotenv import load_dotenv
+
+load_dotenv()
+import os
 
 DATABASES = {
     "default": dj_database_url.parse(
-        "postgres://postgres:postgres@localhost:5432/postgres",
+        os.environ.get(
+            "DATABASE_URL",
+            "postgres://postgres:postgres@localhost:5432/postgres",
+        ),
         conn_max_age=600,
         conn_health_checks=True,
     )
