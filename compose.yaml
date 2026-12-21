@@ -12,6 +12,8 @@ services:
     ports:
       - 8000:8000
 
+    restart: unless-stopped
+
     depends_on:
       db:
         condition: service_healthy
@@ -20,7 +22,9 @@ services:
     build:
       context: ./frontend
     image: design-twitter-frontend
-
+    restart: unless-stopped
+    depends_on:
+      - backend
     ports:
       - 80:80
 
@@ -33,6 +37,6 @@ services:
       test: ["CMD-SHELL", pg_isready -U postgres]
       interval: 5s
       retries: 5
-
+    restart: unless-stopped
     environment:
       POSTGRES_PASSWORD: postgres
